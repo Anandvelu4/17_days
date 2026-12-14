@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>17-Day Comeback</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1115"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0f1115;--cd:#181b22;--tx:#e8eaf0;--mu:#8b93a7;--ac:#4ade80;--bl:#60a5fa;--bd:#262b36;--am:#fbbf24}
+*{box-sizing:border-box}body{margin:0 auto;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:12px 12px 96px;max-width:640px}
+h2,h3{margin:18px 0 8px}h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}small,.mu{color:var(--mu);font-size:13px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:10px 0}
+.big{font-size:22px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-top:12px}.grid b{display:block;font-size:22px}
+.bar{height:12px;background:var(--bd);border-radius:8px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+button,select,textarea{font:inherit;color:var(--tx)}button{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--bd);background:#222733;cursor:pointer}
+button.p{background:var(--ac);color:#06210f;font-weight:700;border:0}button.on{background:var(--bl);color:#04162b;border:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.row>*{flex:1}.row .tm{flex:0 0 auto;font-size:24px;font-variant-numeric:tabular-nums;min-width:90px}
+.act{border-left:4px solid var(--bd)}.act.done{border-left-color:var(--ac)}.act.skip{opacity:.65;border-left-color:var(--am)}.act.hl{outline:2px solid var(--bl)}
+.h{display:flex;gap:12px;align-items:center}.h input{width:28px;height:28px;accent-color:var(--ac)}.h b{display:block}
+details{margin-top:10px}summary{cursor:pointer;min-height:40px;line-height:40px;color:var(--bl)}
+.fl{display:block;margin:8px 0;font-size:14px;color:var(--mu)}.fl textarea,.fl select,.ta{width:100%;background:#12151b;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:4px}
+.fc{display:flex;gap:10px;align-items:center;min-height:40px}.fc input{width:22px;height:22px;accent-color:var(--ac)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b0d11;border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;border-radius:0;background:none;min-height:60px;color:var(--mu)}nav button.on{color:var(--ac);background:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.cal button{min-height:52px;padding:0}.cal .e{visibility:hidden}
+.s1{background:#1e3a5f!important}.s2{background:#166534!important}.s3{background:#78560f!important}.cal .sel{outline:2px solid #fff}
+.leg span{display:inline-block;margin-right:10px;font-size:13px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;background:#222733}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top button{min-height:44px}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:20px;display:none;z-index:9}
+.stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)}.stat:last-child{border:0}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<nav><button data-t="today">Today</button><button data-t="cal">Calendar</button><button data-t="rep">Reports</button><button data-t="data">Data</button></nav>
+<script>
+const W=[['s1','2:00–2:15 PM','Wake up, water, restroom & freshen up',15],['s2','2:15–2:22 PM','Light stretching',7],['w1','2:22–2:37 PM','Workout – Session 1',15],['en','2:37–2:57 PM','English speaking & pronunciation',20],['pi','2:57–3:42 PM','Piano practice',45],['br','3:42–3:49 PM','Break',7],['ai','3:49–4:30 PM','AI learning',41],['w2','4:30–4:45 PM','Workout – Session 2',15],['sg','4:45–5:05 PM','Songwriting / singing',20],['w3','5:05–5:20 PM','Workout – Session 3',15],['gr','5:20–5:30 PM','Get ready for work',10]];
+const A=[['ar','~5:00 AM','Reach home',0],['m1','After arriving','Eat first meal',0],['wk','5:45–6:50 AM','Walk',65],['rt','Around 6:50 AM','Return home',0],['bi','After walk','Bible reading',0],['pr','Then','Prayer',0],['me','Then','Meditation',0],['jo','Then','Journaling',0],['sl','7:00–8:00 AM','Sleep',0]];
+const FIT=[['t','Exercises'],['t','Repetitions'],['t','Sets'],['n','Difficulty (1–5)'],['n','Energy level (1–5)']];
+const TR={en:[['c','Speaking practice'],['c','Pronunciation'],['t','Vocabulary'],['n','Confidence (1–5)'],['t','Daily reflection']],
+pi:[['c','Finger exercises'],['c','Scales'],['c','Chords'],['c','Rhythm'],['t','Songs practised'],['t','Progress notes']],
+ai:[['c','5 min · Review previous learning'],['c','10 min · Understand a new concept'],['c','10 min · See practical examples'],['c','10 min · Experiment or write code'],['c','6 min · Reflect & record'],['t','Topic'],['t','Concepts understood'],['t','Practical exercises completed'],['t','Questions'],['t','What I learned today']],
+sg:[['c','Vocal warm-up'],['c','Singing practice'],['c','Melody creation'],['t','Lyrics'],['t','Song ideas'],['t','Recording progress']],
+w1:FIT,w2:FIT,w3:FIT,bi:[['t','What I read'],['t','What I learned'],['t','What I want to reflect on']],pr:[['t','Prayer notes']],me:[['t','Meditation notes']],jo:[['t','Journal entry']]};
+const EX=[['Side hustle ideas'],['Business research'],['Personal projects'],['Music exploration'],['Enjoyment & hobbies']];
+const SP=['bi','pr','me','jo'];
+const M=[['mp','Any time','Piano practice',15],['ma','Any time','AI learning / coding',15],['mg','Any time','English speaking & pronunciation',15],['ms','Any time','Singing / songwriting',15]];
+TR.mp=TR.pi;TR.ma=TR.ai;TR.mg=TR.en;TR.ms=TR.sg;
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0'),esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const nw=new Date(),tI=Math.round((new Date(nw.getFullYear(),nw.getMonth(),nw.getDate())-new Date(2026,11,15))/864e5);
+let S={d:{}};try{S=JSON.parse(localStorage.getItem('cb17'))||S}catch(e){}S.d=S.d||{};
+const save=()=>{try{localStorage.setItem('cb17',JSON.stringify(S))}catch(e){toast('Could not save – storage full?')}};
+let sel=Math.min(16,Math.max(0,tI)),tab='today',open=new Set(),rep=tI>=16?'all':tI>=14?'w3':tI>=7?'w2':'w1';
+const D=i=>S.d['d'+i]||(S.d['d'+i]={a:{},w:0,x:{}}),R=(d,id)=>d.a[id]||(d.a[id]={st:'',s:0,n:'',f:{},r:0});
+const dt=i=>new Date(2026,11,15+i),wk=i=>[0,6].includes(dt(i).getDay());
+const items=i=>wk(i)?M:[...W,...A];
+const sec=r=>(r.s||0)+(r.r?(Date.now()-r.r)/1000:0),mm=s=>{s=Math.floor(s);return pad(Math.floor(s/60))+':'+pad(s%60)};
+function status(i){const d=D(i),it=items(i);let dn=0,t=false;it.forEach(x=>{const r=d.a[x[0]];if(r){if(r.st==='done')dn++;if(r.st||r.s||r.r)t=true}});
+ if(dn===it.length)return 3;if(!t)return 0;return i<tI||tI>16?2:1}
+const SL=['Not started','In progress','Partially completed','Completed'];
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
+function counts(i){const d=D(i),it=items(i);let n=0;it.forEach(x=>{if((d.a[x[0]]||{}).st==='done')n++});return[n,it.length]}
+function streak(){let i=Math.min(16,tI),c=0;if(tI<0)return 0;const ok=j=>counts(j)[0]>0;if(!ok(i))i--;while(i>=0&&ok(i)){c++;i--}return c}
+const wmin=d=>M.reduce((a,x)=>{const r=d.a[x[0]]||{};return a+Math.max(Math.floor(sec(r)/60),r.st==='done'?15:0)},0);
+function card(x,d){const[id,tm,ti,mn]=x,r=R(d,id),f=TR[id]||[];
+ return `<div class="card act ${r.st}" id="a-${id}"><div class="h"><input type="checkbox" ${r.st==='done'?'checked':''} onchange="chk('${id}',this.checked)" aria-label="Complete"><div><b>${ti}</b><small>${tm}${mn?' · '+mn+' min':''} · ${r.st==='done'?'Completed':r.st==='skip'?'Skipped – that\'s okay':'Not done yet'}</small></div></div>
+<div class="row"><span class="tm" data-id="${id}">${mm(sec(r))}</span><button class="${r.r?'on':'p'}" onclick="tg('${id}')">${r.r?'Pause':sec(r)>0?'Resume':'Start'}</button><button onclick="sk('${id}')">${r.st==='skip'?'Undo skip':'Skip'}</button></div><small>Time spent (timer optional)${M.some(m=>m[0]===id)&&sec(r)>=900?' · 15 min reached – extra is a bonus':''}</small>
+<details ${open.has(id)?'open':''} ontoggle="op('${id}',this)"><summary>Tracker &amp; notes</summary>${fld(id,f,r)}<label class="fl">Notes<textarea rows="2" oninput="sn('${id}',this)">${esc(r.n||'')}</textarea></label></details></div>`}
+function fld(id,f,r){return f.map((q,k)=>{const v=r.f[k];
+ if(q[0]==='c')return `<label class="fc"><input type="checkbox" ${v?'checked':''} onchange="sf('${id}',${k},this)"> ${q[1]}</label>`;
+ if(q[0]==='n')return `<label class="fl">${q[1]}<select onchange="sf('${id}',${k},this)">${['','1','2','3','4','5'].map(o=>`<option ${(v||'')===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
+ return `<label class="fl">${q[1]}<textarea rows="2" oninput="sf('${id}',${k},this)">${esc(v||'')}</textarea></label>`}).join('')}
+const op=(id,e)=>e.open?open.add(id):open.delete(id);
+const sf=(id,k,e)=>{R(D(sel),id).f[k]=e.type==='checkbox'?e.checked:e.value;save()};
+const sn=(id,e)=>{R(D(sel),id).n=e.value;save()};
+const sx=(k,e)=>{D(sel).x[k]=e.value;save()};
+function freeze(r){if(r.r){r.s+=(Date.now()-r.r)/1000;r.r=0}}
+function chk(id,v){const r=R(D(sel),id);r.st=v?'done':'';if(v){freeze(r);toast('Nice. That counts.')}save();render()}
+function sk(id){const r=R(D(sel),id);if(r.st==='skip')r.st='';else{r.st='skip';freeze(r);toast('No worries – on to the next one.')}save();render()}
+function tg(id){const d=D(sel),r=R(d,id);if(r.r)freeze(r);else{Object.values(d.a).forEach(freeze);r.r=Date.now();if(r.st==='skip')r.st=''}save();render()}
+function again(){if(tI>=0&&tI<=16)sel=tI;tab='today';render();const d=D(sel),x=items(sel).find(x=>!['done','skip'].includes((d.a[x[0]]||{}).st));
+ if(!x){toast('Everything today is handled. Well done.');return}const e=$('#a-'+x[0]);e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),2200)}
+function dateStr(i){return dt(i).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function today(){const d=D(sel),[n,t]=counts(sel),p=Math.round(n/t*100),it=items(sel),wkd=wk(sel);
+ const msg=n===0?'Ready when you are. One small step is enough.':n===t?'Everything done. You showed up fully today.':`${n} done so far – every one of them counts.`;
+ let h=`<div class="top"><button onclick="mv(-1)" ${sel<1?'disabled':''}>‹</button><div style="text-align:center"><div class="mu">${sel===tI?'Today':sel<tI?'Earlier day':'Upcoming'}</div><b>${dateStr(sel)}</b></div><button onclick="mv(1)" ${sel>15?'disabled':''}>›</button></div>
+<div class="card"><div class="big">Day ${sel+1} of 17 · ${p}%</div><div class="bar"><i style="width:${p}%"></i></div>
+<div class="grid"><div><b>${n}</b><small>Completed</small></div><div><b>${t-n}</b><small>Remaining</small></div><div><b>${streak()}</b><small>Day streak</small></div><div><b>${[...Array(17).keys()].filter(i=>status(i)===3).length}</b><small>Days done</small></div></div>
+<p class="mu" style="margin:12px 0 4px">${msg}</p><p style="margin:4px 0 12px"><i>"${wkd?"Maintain the connection. You don't have to make massive progress every day.":"Don't try to transform your entire life today. Just complete today's commitments."}"</i></p><button class="p" style="width:100%" onclick="again()">Start Again</button></div>`;
+ if(wkd){const m=wmin(d);return h+`<div class="card"><b>${dt(sel).toLocaleDateString('en-IN',{weekday:'long'})} maintenance · 60 min</b><div class="bar"><i style="width:${Math.min(100,m/60*100)}%"></i></div><p class="mu" style="margin:8px 0 0">${m} / 60 minutes${m>60?' · '+(m-60)+' bonus':''}. Any order, any time. Rest is part of the plan.</p></div><h3>Four 15-minute check-ins</h3>`+M.map(x=>card(x,d)).join('')+`<div class="card"><b>Explore &amp; enjoy (all optional)</b><p class="mu">Rest, music exploration, side-hustle and business research, personal projects, hobbies.</p>${EX.map((q,k)=>`<label class="fl">${q[0]}<textarea rows="2" oninput="sx(${k},this)">${esc(D(sel).x[k]||'')}</textarea></label>`).join('')}</div><h3>Optional · night routine</h3>`+A.map(x=>card(x,d)).join('')}
+ h+=`<h3>Afternoon routine</h3>`+W.map(x=>card(x,d)).join('');
+ return h+`<h3>After work · night routine</h3>`+A.map(x=>card(x,d)).join('')}
+const mv=k=>{sel+=k;render()};
+function calv(){let h=`<h2>17-Day Calendar</h2><p class="mu">Tap a date to open or fix that day. December 2026.</p><div class="cal">${['S','M','T','W','T','F','S'].map(x=>`<small>${x}</small>`).join('')}${'<i class="e"></i>'.repeat(2)}`;
+ for(let i=0;i<17;i++){const s=status(i);h+=`<button class="s${s} ${i===sel?'sel':''}" onclick="sel=${i};tab='today';render()">${15+i}${wk(i)?'<br><small>·</small>':''}</button>`}
+ return h+`</div><div class="card leg"><span><i class="dot"></i>Not started</span><span><i class="dot" style="background:#1e3a5f"></i>In progress</span><span><i class="dot" style="background:#78560f"></i>Partial</span><span><i class="dot" style="background:#166534"></i>Completed</span></div>`}
+function stats(a,b){const o={done:0,skip:0,sec:0,pi:0,ai:0,en:0,fit:0,sp:0,days:0,full:0,part:0,spp:0,pos:0};
+ for(let i=a;i<=b;i++){if(i>tI)continue;o.days++;if(!wk(i))o.pos+=4;const d=D(i),s=status(i);if(s===3)o.full++;if(counts(i)[0]>0)o.part++;
+  Object.entries(d.a).forEach(([id,r])=>{const t=sec(r);o.sec+=t;if(id==='pi'||id==='mp')o.pi+=t;if(id==='ai'||id==='ma')o.ai+=t;if(id==='en'||id==='mg')o.en+=t;if(r.st==='done'){o.done++;if(['w1','w2','w3'].includes(id))o.fit++;if(SP.includes(id)){o.sp++;if(wk(i))o.spp++}}if(r.st==='skip')o.skip++})}return o}
+const hr=s=>(s/3600).toFixed(1)+' h';
+function wkrep(a,b){const L=[];for(let i=a;i<=b;i++)if(wk(i)&&i<=tI)L.push(`<div class="stat"><span>${dt(i).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short'})}</span><b>${wmin(D(i))}/60 min · ${counts(i)[0]}/4</b></div>`);return L.length?`<div class="card"><b>Weekend maintenance</b>${L.join('')}</div>`:''}
+function repv(){const rg={w1:[0,6,'Week 1 (Dec 15–21)'],w2:[7,13,'Week 2 (Dec 22–28)'],w3:[14,16,'Final days (Dec 29–31)'],all:[0,16,'Final 17-day report']},[a,b,nm]=rg[rep],o=stats(a,b);
+ return `<h2>Reports</h2><select class="ta" onchange="rep=this.value;render()">${Object.entries(rg).map(([k,v])=>`<option value="${k}" ${k===rep?'selected':''}>${v[2]}</option>`).join('')}</select>
+<div class="card"><div class="big">${nm}</div><p class="mu">${o.days?`You showed up on ${o.part} of ${o.days} days so far.`:'This period has not started yet.'} Here is what you actually did:</p>
+${[['Activities completed',o.done],['Days fully completed',o.full],['Days with progress',o.part],['Activities skipped',o.skip],['Total practice time',hr(o.sec)],['Piano',hr(o.pi)],['AI learning',hr(o.ai)],['English',hr(o.en)],['Fitness sessions',o.fit],['Spiritual routine',(()=>{const p=o.pos+o.spp;return o.sp+' of '+p+(p?' ('+Math.round(o.sp/p*100)+'%)':'')})()]].map(x=>`<div class="stat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>${wkrep(a,b)}
+<p class="mu">${tI>=16||rep==='all'?'This is your 17-day record – built one day at a time. You proved you can show up again.':'Skipped days and activities are just rest – progress is what counts.'}</p>`}
+function datav(){return `<h2>Your data</h2><div class="card"><p class="mu">Saved on this device only. Works offline. To install on Android: open in Chrome over https, then menu → Install app.</p>
+<div class="row"><button class="p" onclick="exp()">Export JSON</button><button onclick="$('#imp').click()">Import JSON</button></div><input id="imp" type="file" accept=".json" hidden onchange="imp(this)"></div>
+<div class="card"><p class="mu">Reset deletes all progress on this device.</p><button onclick="rst()" style="width:100%">Reset all data…</button></div>`}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='comeback17-progress.json';a.click()}
+function imp(e){const f=e.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.d)throw 0;S=o;save();toast('Progress imported');render()}catch(x){toast('That file could not be read')}};r.readAsText(f)}
+function rst(){if(confirm('Delete ALL progress on this device? This cannot be undone.')&&confirm('Really reset everything?')){S={d:{}};save();render();toast('Fresh start.')}}
+function render(){const y=scrollY;$('#app').innerHTML=tab==='today'?today():tab==='cal'?calv():tab==='rep'?repv():datav();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(tab==='today')scrollTo(0,y)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();scrollTo(0,0)});
+setInterval(()=>{document.querySelectorAll('.tm').forEach(e=>{const r=((S.d['d'+sel]||{}).a||{})[e.dataset.id];if(r&&r.r)e.textContent=mm(sec(r))})},1000);
+render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
